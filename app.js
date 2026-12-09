@@ -114,15 +114,7 @@ window.atm129RunOnce = async function(key, operation) {
     window.__atm129Busy.add(key);
     try { return await operation(); } finally { window.__atm129Busy.delete(key); }
 };
-window.addEventListener('online', () => {
-    const notice = document.getElementById('connectionStatus');
-    if (notice) { notice.textContent = 'Koneksi kembali tersedia'; notice.classList.remove('d-none'); setTimeout(() => notice.classList.add('d-none'), 3500); }
-});
-window.addEventListener('offline', () => {
-    let notice = document.getElementById('connectionStatus');
-    if (!notice) { notice = document.createElement('div'); notice.id = 'connectionStatus'; notice.className = 'connection-status'; notice.setAttribute('role','status'); document.body.appendChild(notice); }
-    notice.textContent = 'Koneksi internet terputus. Perubahan belum tentu tersimpan.'; notice.classList.remove('d-none');
-});
+
 
 // ==========================================
 // 1. STATE MANAGEMENT, THEME & PAGINATION
@@ -1013,6 +1005,11 @@ function renderSelisihTablesFiltered() {
     if (!globalSelisihData) return;
     const fResi = document.getElementById('filterResiAn').value.toLowerCase(); const fAtm = document.getElementById('filterAtmAn').value.toLowerCase();
     const fNom = document.getElementById('filterNominalAn').value; const sortDate = document.getElementById('sortDateAn').value;
+    const activeAnFilters = [fResi, fAtm, fNom].filter(Boolean).length;
+    const btnResetAn = document.getElementById('btnResetAnalisaFilter');
+    const badgeAn = document.getElementById('badgeFilterAnalisa');
+    if (btnResetAn) btnResetAn.classList.toggle('d-none', activeAnFilters === 0);
+    if (badgeAn) { badgeAn.textContent = activeAnFilters; badgeAn.classList.toggle('d-none', activeAnFilters === 0); }
 
     let filteredData = globalSelisihData.filter(row => {
         let match = true;
@@ -1079,7 +1076,8 @@ function renderSelisihTablesFiltered() {
 
             const rowKey = `${tglTrxStr}|${atmTrx}|${String(row[2]).trim()}`;
             const isChecked = window.__analisaSelectedKeys && window.__analisaSelectedKeys.has(rowKey);
-            return `<tr class="align-middle" style="cursor:pointer;" onclick="showDetailPopup('${rawStr}')"><td class="text-center" onclick="event.stopPropagation()"><input type="checkbox" class="form-check-input analisa-row-check" data-tab="${pageKey}" data-key="${rowKey.replace(/"/g,'&quot;')}" ${isChecked ? 'checked' : ''} onchange="toggleAnalisaRow('${rowKey.replace(/'/g,"\'")}', this.checked)"></td><td class="fw-medium text-secondary" style="font-size:0.75rem">${tglTrxStr}</td><td><span class="badge bg-secondary shadow-sm rounded-pill">${row[1]}</span></td><td class="fw-bold">${row[2]}</td><td class="text-primary fw-bold">${formatRp(nominalSelisih)}</td><td><small class="text-muted d-block text-truncate" style="max-width:150px;">${row[6]}</small>${aiBadgeHtml}</td><td>${actionBtn}</td></tr>`;
+            const safeResiCopy = String(row[2] || '').replace(/'/g, "\'");
+            return `<tr class="align-middle" style="cursor:pointer;" onclick="showDetailPopup('${rawStr}')"><td class="text-center mobile-check-cell" data-label="Pilih" onclick="event.stopPropagation()"><input type="checkbox" class="form-check-input analisa-row-check" data-tab="${pageKey}" data-key="${rowKey.replace(/"/g,'&quot;')}" ${isChecked ? 'checked' : ''} onchange="toggleAnalisaRow('${rowKey.replace(/'/g,"\'")}', this.checked)"></td><td class="fw-medium text-secondary" data-label="Tanggal" style="font-size:0.75rem">${tglTrxStr}</td><td data-label="Mesin"><span class="badge bg-secondary shadow-sm rounded-pill">${row[1]}</span></td><td class="fw-bold" data-label="No. Resi"><span>${row[2]}</span><button type="button" class="btn-copy-inline" onclick="event.stopPropagation(); copyQuickText('${safeResiCopy}', 'No. Resi')" title="Salin No. Resi"><i class="bi bi-clipboard"></i></button></td><td class="text-primary fw-bold tabular-nums" data-label="Nominal">${formatRp(nominalSelisih)}</td><td data-label="Keterangan"><small class="text-muted d-block text-truncate" style="max-width:180px;">${row[6]}</small>${aiBadgeHtml}</td><td data-label="Aksi">${actionBtn}</td></tr>`;
         }).join('');
     };
 
@@ -1666,15 +1664,45 @@ async function revertSelisih(rawStr) {
 
 function showDetailPopup(rowDataStr) {
     const row = JSON.parse(decodeURIComponent(rowDataStr));
-    document.getElementById('detailTanggal').innerText = String(row[0]).substring(0,10); document.getElementById('detailAtm').innerText = row[1];
-    document.getElementById('detailResi').innerText = row[2]; document.getElementById('detailNominal').innerText = formatRp(row[3]);
-    let ket = row[6] || '-'; if (ket.includes('|||')) ket = ket.split('|||')[0].trim(); document.getElementById('detailKeterangan').innerText = ket;
-    
-    const badge = document.getElementById('detailJenisBadge'); const header = document.getElementById('detailModalHeader'); const saran = document.getElementById('detailSaran');
-    if (row[4] === 'SELISIH LEBIH') {
-        badge.innerHTML = '<i class="bi bi-arrow-up-circle-fill"></i> UANG MESIN LEBIH'; badge.className = 'badge rounded-pill shadow-sm mb-2 bg-success text-white'; header.className = 'modal-header border-0 py-3 text-white bg-success'; saran.innerHTML = `Sistem GL merekam transaksi terpotong, namun jurnal EJ mesin <b>GAGAL</b>. <br>Pastikan saldo telah dikredit kembali ke nasabah.`;
-    } else {
-        badge.innerHTML = '<i class="bi bi-arrow-down-circle-fill"></i> UANG MESIN HILANG'; badge.className = 'badge rounded-pill shadow-sm mb-2 bg-danger text-white'; header.className = 'modal-header border-0 py-3 text-white bg-danger'; saran.innerHTML = `Mesin sukses mengeluarkan uang fisik, namun transaksi <b>TIDAK TERCATAT</b> di pembukuan GL. <br>Lakukan pengecekan jurnal suspense (rek. gantung) / debet manual.`;
+    const tgl = String(row[0] || '').substring(0,10);
+    const atm = row[1] || '-';
+    const resi = String(row[2] || '-');
+    let ket = row[6] || '-';
+    if (ket.includes('|||')) ket = ket.split('|||')[0].trim();
+    const isBelum = String(row[5] || '').toLowerCase() === 'belum';
+
+    const offEl = document.getElementById('detailSelisihOffcanvas');
+    if (offEl && typeof bootstrap !== 'undefined') {
+        document.getElementById('detailOffTanggal').innerText = tgl;
+        document.getElementById('detailOffAtm').innerText = atm;
+        document.getElementById('detailOffResi').innerText = resi;
+        document.getElementById('detailOffNominal').innerText = formatRp(row[3]);
+        document.getElementById('detailOffKeterangan').innerText = ket;
+        const copyBtn = document.getElementById('detailOffCopyResi');
+        if (copyBtn) copyBtn.onclick = () => copyQuickText(resi, 'No. Resi');
+
+        const badge = document.getElementById('detailOffJenisBadge');
+        const header = document.getElementById('detailOffcanvasHeader');
+        const saran = document.getElementById('detailOffSaran');
+        if (row[4] === 'SELISIH LEBIH') {
+            badge.innerHTML = '<i class="bi bi-arrow-up-circle-fill"></i> UANG MESIN LEBIH';
+            badge.className = 'badge rounded-pill shadow-sm mb-2 bg-success text-white';
+            header.className = 'offcanvas-header text-white bg-success';
+            saran.innerHTML = 'Sistem GL merekam transaksi terpotong, namun jurnal EJ mesin <b>GAGAL</b>. Pastikan saldo telah dikredit kembali ke nasabah.';
+        } else {
+            badge.innerHTML = '<i class="bi bi-arrow-down-circle-fill"></i> UANG MESIN HILANG';
+            badge.className = 'badge rounded-pill shadow-sm mb-2 bg-danger text-white';
+            header.className = 'offcanvas-header text-white bg-danger';
+            saran.innerHTML = 'Mesin sukses mengeluarkan uang fisik, namun transaksi <b>TIDAK TERCATAT</b> di pembukuan GL. Lakukan pengecekan jurnal suspense / debet manual.';
+        }
+        const actions = document.getElementById('detailOffActions');
+        if (actions) {
+            actions.innerHTML = isBelum
+                ? `<button type="button" class="btn btn-success rounded-pill fw-bold" onclick="bootstrap.Offcanvas.getInstance(document.getElementById('detailSelisihOffcanvas'))?.hide(); setTimeout(() => openResolveModal('${rowDataStr}'), 180);"><i class="bi bi-check2-circle me-1"></i> Selesaikan Kasus Ini</button>`
+                : `<button type="button" class="btn btn-dark rounded-pill fw-bold" onclick="bootstrap.Offcanvas.getInstance(document.getElementById('detailSelisihOffcanvas'))?.hide(); setTimeout(() => generateBA('${rowDataStr}'), 180);"><i class="bi bi-printer me-1"></i> Cetak Berita Acara (B/A)</button>`;
+        }
+        bootstrap.Offcanvas.getOrCreateInstance(offEl).show();
+        return;
     }
     new bootstrap.Modal(document.getElementById('detailSelisihModal')).show();
 }
@@ -1692,9 +1720,8 @@ async function fetchDatabaseData(period = getActivePeriod()) {
 }
 
 function renderDataMaster() {
-    const fStart = document.getElementById('filterStart').value; const fResi = document.getElementById('filterResiDm').value.toLowerCase();
-    const fAtm = document.getElementById('filterAtmDm').value.toLowerCase(); const fNom = document.getElementById('filterNominalDm').value;
-    const fStatus = document.getElementById('filterStatus').value;
+    const fStart = document.getElementById('filterStart')?.value || ''; const fResi = (document.getElementById('filterResiDm')?.value || '').toLowerCase();
+    const fAtm = (document.getElementById('filterAtmDm')?.value || '').toLowerCase(); const fNom = document.getElementById('filterNominalDm')?.value || '';
 
     const selisihKeys = new Set();
     (databaseData.selisih||[]).forEach(row => { selisihKeys.add(`${String(row[0]).substring(0,10)}_${String(row[1]).trim()}_${String(row[2]).trim()}`); });
@@ -1714,26 +1741,33 @@ function renderDataMaster() {
     // Update hitungan Quick Filter Chips
     const chipVerifyCount = combinedData.filter(x => x.sumber === 'EJ' && /PERLU VERIFIKASI/i.test(String(x.ket || ''))).length;
     const chipSelisihCount = combinedData.filter(x => x.isSelisih).length;
+    const chipAmanCount = combinedData.length - chipSelisihCount;
     const setChipCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = formatNum(val); };
     setChipCount('chipCountAll', combinedData.length);
     setChipCount('chipCountGL', (databaseData.gl || []).length);
     setChipCount('chipCountEJ', (databaseData.ej || []).length);
     setChipCount('chipCountVerify', chipVerifyCount);
     setChipCount('chipCountSelisih', chipSelisihCount);
+    setChipCount('chipCountAman', chipAmanCount);
 
     const activeChip = window.__dmActiveChip || 'ALL';
+    const activeDmFilters = [fStart, fResi, fAtm, fNom].filter(Boolean).length + (activeChip !== 'ALL' ? 1 : 0);
+    const btnResetDm = document.getElementById('btnResetMasterFilter');
+    const badgeDm = document.getElementById('badgeFilterMaster');
+    if (btnResetDm) btnResetDm.classList.toggle('d-none', activeDmFilters === 0);
+    if (badgeDm) { badgeDm.textContent = activeDmFilters; badgeDm.classList.toggle('d-none', activeDmFilters === 0); }
+
     let filteredData = combinedData.filter(item => {
         let match = true;
         if (activeChip === 'GL') match = match && item.sumber === 'GL';
         else if (activeChip === 'EJ') match = match && item.sumber === 'EJ';
         else if (activeChip === 'VERIFY') match = match && item.sumber === 'EJ' && /PERLU VERIFIKASI/i.test(String(item.ket || ''));
         else if (activeChip === 'SELISIH') match = match && item.isSelisih;
+        else if (activeChip === 'AMAN') match = match && !item.isSelisih;
         if (fStart) match = match && (item.tanggal === fStart);
         if (fResi) match = match && String(item.resi).toLowerCase().includes(fResi);
         if (fAtm) match = match && String(item.atm).toLowerCase().includes(fAtm);
         if (fNom) match = match && String(item.nominal) === fNom;
-        if (fStatus === 'SELISIH') match = match && item.isSelisih;
-        if (fStatus === 'AMAN') match = match && !item.isSelisih;
         return match;
     });
 
@@ -1756,7 +1790,8 @@ function renderDataMaster() {
         const action = pendingVerification
           ? `<button class="btn btn-sm btn-warning rounded-pill fw-bold" onclick="event.stopPropagation(); openTransactionVerification('${encodedItem}')"><i class="bi bi-clipboard-check"></i> Verifikasi</button>`
           : (item.sumber === 'EJ' && /TERVERIFIKASI/i.test(String(item.ket || '')) ? `<span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle"></i> Terverifikasi</span>` : `<button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" style="font-size:0.7rem" onclick="event.stopPropagation(); openTxCompareDrawer('${encodedItem}')"><i class="bi bi-layout-split"></i> Bandingkan</button>`);
-        return `<tr class="${item.isSelisih ? 'row-selisih' : 'row-aman'}" style="cursor:pointer;" onclick="openTxCompareDrawer('${encodedItem}')" title="Klik untuk membandingkan GL vs EJ secara berdampingan"><td>${item.sumber === 'GL' ? `<span class="badge bg-primary px-3 rounded-pill shadow-sm"><i class="bi bi-file-earmark-text"></i> GL</span>` : `<span class="badge bg-success px-3 rounded-pill shadow-sm"><i class="bi bi-receipt"></i> EJ</span>`}</td><td class="fw-medium text-secondary" style="font-size:0.75rem">${item.tanggal}</td><td class="fw-bold">${item.atm}</td><td class="fw-bold">${item.isSelisih ? `<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>` : ``}${item.resi}</td><td class="text-primary fw-bold">${formatRp(item.nominal)}</td><td class="text-muted small text-truncate" style="max-width:180px;" title="${String(item.ket).replace(/"/g,'&quot;')}">${item.ket}</td><td>${action}</td></tr>`;
+        const safeResiCopy = String(item.resi || '').replace(/'/g, "\'");
+        return `<tr class="${item.isSelisih ? 'row-selisih' : 'row-aman'}" style="cursor:pointer;" onclick="openTxCompareDrawer('${encodedItem}')" title="Klik untuk membandingkan GL vs EJ secara berdampingan"><td data-label="Sumber">${item.sumber === 'GL' ? `<span class="badge bg-primary px-3 rounded-pill shadow-sm"><i class="bi bi-file-earmark-text"></i> GL</span>` : `<span class="badge bg-success px-3 rounded-pill shadow-sm"><i class="bi bi-receipt"></i> EJ</span>`}</td><td class="fw-medium text-secondary" data-label="Tanggal" style="font-size:0.75rem">${item.tanggal}</td><td class="fw-bold" data-label="ID Mesin">${item.atm}</td><td class="fw-bold" data-label="No. Resi"><span>${item.isSelisih ? `<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>` : ``}${item.resi}</span><button type="button" class="btn-copy-inline" onclick="event.stopPropagation(); copyQuickText('${safeResiCopy}', 'No. Resi')" title="Salin No. Resi"><i class="bi bi-clipboard"></i></button></td><td class="text-primary fw-bold tabular-nums" data-label="Nominal">${formatRp(item.nominal)}</td><td class="text-muted small text-truncate" data-label="Status" style="max-width:180px;" title="${String(item.ket).replace(/"/g,'&quot;')}">${item.ket}</td><td data-label="Tindakan">${action}</td></tr>`;
     }).join('');
     document.getElementById('paginationMaster').innerHTML = renderPagination(filteredData.length, pageState.master, PAGE_SIZE, 'master');
 }
@@ -1904,6 +1939,11 @@ function renderOpnameTable() {
     const term = document.getElementById('filterAtmOp') ? document.getElementById('filterAtmOp').value.toLowerCase() : '';
     const tgl = document.getElementById('filterTglOp') ? document.getElementById('filterTglOp').value : '';
     const sortOrder = document.getElementById('sortWaktuOp') ? document.getElementById('sortWaktuOp').value : 'desc';
+    const activeOpFilters = [term, tgl].filter(Boolean).length;
+    const btnResetOp = document.getElementById('btnResetOpnameFilter');
+    const badgeOp = document.getElementById('badgeFilterOpname');
+    if (btnResetOp) btnResetOp.classList.toggle('d-none', activeOpFilters === 0);
+    if (badgeOp) { badgeOp.textContent = activeOpFilters; badgeOp.classList.toggle('d-none', activeOpFilters === 0); }
 
     // 1. Filter Data
     let filtered = raw.filter(r => {
@@ -1954,11 +1994,11 @@ function renderOpnameTable() {
 
         return `
             <tr class="align-middle fade-in table-clickable" style="animation-delay: ${animDelay}s; cursor: pointer;">
-                <td class="fw-bold text-dark ps-3 tabular-nums" style="font-size:0.85rem"><i class="bi bi-clock-history text-muted me-1"></i> ${waktu}</td>
-                <td><span class="badge bg-light text-primary border border-primary-subtle rounded-pill shadow-sm px-3 py-2"><i class="bi bi-hdd-rack me-1"></i> ${atm}</span></td>
-                <td>${badgeFisik}</td>
-                <td>${statusAI}</td>
-                <td class="text-center pe-3">
+                <td class="fw-bold text-dark ps-3 tabular-nums" data-label="Waktu" style="font-size:0.85rem"><i class="bi bi-clock-history text-muted me-1"></i> ${waktu}</td>
+                <td data-label="Mesin"><span class="badge bg-light text-primary border border-primary-subtle rounded-pill shadow-sm px-3 py-2"><i class="bi bi-hdd-rack me-1"></i> ${atm}</span></td>
+                <td data-label="Hasil Fisik">${badgeFisik}</td>
+                <td data-label="Status">${statusAI}</td>
+                <td class="text-center pe-3" data-label="Aksi">
                     <div class="d-flex justify-content-center gap-2">
                         <button class="btn btn-sm btn-primary rounded-pill fw-bold shadow-sm bouncy-hover px-3" onclick="event.stopPropagation(); editOpname('${rawStr}')" title="Edit Data"><i class="bi bi-pencil-square"></i></button>
                         <button class="btn btn-sm btn-dark rounded-pill fw-bold shadow-sm bouncy-hover px-3" onclick="event.stopPropagation(); printRiwayatBAOpname('${rawStr}')" title="Cetak Berita Acara"><i class="bi bi-printer-fill"></i></button>
@@ -2322,7 +2362,12 @@ superApp.renderArsip = function() {
     let raw = universalDataCache.selisih;
     const term = document.getElementById('arsipCari').value.toLowerCase();
     const stat = document.getElementById('arsipStatus').value;
-    const tgl = document.getElementById('arsipTgl').value; // Ambil nilai filter tanggal baru
+    const tgl = document.getElementById('arsipTgl').value;
+    const activeArsipFilters = [term, stat, tgl].filter(Boolean).length;
+    const btnResetAr = document.getElementById('btnResetArsipFilter');
+    const badgeAr = document.getElementById('badgeFilterArsip');
+    if (btnResetAr) btnResetAr.classList.toggle('d-none', activeArsipFilters === 0);
+    if (badgeAr) { badgeAr.textContent = activeArsipFilters; badgeAr.classList.toggle('d-none', activeArsipFilters === 0); }
 
     // 1. Hitung Live Metrics untuk Widget Raksasa
     let totSemua = 0, totSelesai = 0, totBelum = 0;
@@ -2368,12 +2413,12 @@ superApp.renderArsip = function() {
         const rawStr = encodeURIComponent(JSON.stringify(r));
         return `
             <tr>
-                <td class="fw-medium text-secondary ps-3" style="font-size:0.8rem">${String(r[0]).substring(0,10)}</td>
-                <td><span class="badge bg-secondary rounded-pill shadow-sm">${r[1]}</span></td>
-                <td class="fw-bold text-dark">${r[2]}</td>
-                <td><span class="badge ${badgeColor} rounded-pill shadow-sm px-3 py-1" style="font-size: 0.75rem;">${formatRp(r[3])}</span></td>
-                <td>${statusBadge}</td>
-                <td class="text-center pe-3"><button class="btn btn-sm btn-dark rounded-pill fw-bold shadow-sm bouncy-hover" onclick="superApp.bukaJejak('${rawStr}')"><i class="bi bi-diagram-3-fill text-warning me-1"></i> Telusuri Jejak</button></td>
+                <td class="fw-medium text-secondary ps-3" data-label="Tanggal" style="font-size:0.8rem">${String(r[0]).substring(0,10)}</td>
+                <td data-label="Mesin"><span class="badge bg-secondary rounded-pill shadow-sm">${r[1]}</span></td>
+                <td class="fw-bold text-dark" data-label="No. Resi"><span>${r[2]}</span><button type="button" class="btn-copy-inline" onclick="event.stopPropagation(); copyQuickText('${String(r[2] || '').replace(/'/g, "\'")}', 'No. Resi')" title="Salin No. Resi"><i class="bi bi-clipboard"></i></button></td>
+                <td data-label="Nominal"><span class="badge ${badgeColor} rounded-pill shadow-sm px-3 py-1" style="font-size: 0.75rem;">${formatRp(r[3])}</span></td>
+                <td data-label="Status">${statusBadge}</td>
+                <td class="text-center pe-3" data-label="Audit Trail"><button class="btn btn-sm btn-dark rounded-pill fw-bold shadow-sm bouncy-hover" onclick="superApp.bukaJejak('${rawStr}')"><i class="bi bi-diagram-3-fill text-warning me-1"></i> Telusuri Jejak</button></td>
             </tr>
         `;
     }).join('');
@@ -2625,7 +2670,6 @@ function renderDashboard() {
     document.getElementById('dashAiText').innerHTML = aiText;
     updateNavigationBadges();
     updatePeriodWorkloadStatus();
-    renderATMCommandCenter();
 }
 
 // Command Center: seluruh metrik dihitung dari state yang sudah dimuat aplikasi.
@@ -3415,10 +3459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('online', () => { uxSetConnectionStatus(); uxToast('Koneksi jaringan kembali tersedia. Pastikan data yang tertunda sudah dikonfirmasi server.', 'success'); });
     window.addEventListener('offline', () => { uxSetConnectionStatus(); uxToast('Koneksi terputus. Perubahan belum tentu tersimpan di server.', 'warning', 6000); });
     document.getElementById('globalPeriod')?.addEventListener('change', uxUpdatePeriodEcho);
-    const search = document.getElementById('globalQuickSearch');
-    search?.addEventListener('input', e => uxRunQuickSearch(e.target.value));
-    search?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value=''; uxRunQuickSearch(''); e.target.blur(); } if (e.key === 'Enter') document.querySelector('#uxSearchResults button')?.click(); });
-    document.addEventListener('click', e => { const panel=document.getElementById('uxSearchResults'); if(panel && !panel.contains(e.target) && e.target !== search) panel.classList.add('d-none'); });
+
     document.addEventListener('keydown', e => {
         const tag = (e.target?.tagName || '').toLowerCase();
         const typing = ['input','textarea','select'].includes(tag) || e.target?.isContentEditable;
@@ -3431,6 +3472,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!typing && e.altKey && e.key === '2') showPage('opname');
         if (!typing && e.altKey && e.key === '3') showPage('pusatdata');
         if (!typing && e.altKey && e.key === '4') showPage('analisa');
+        if (!typing && e.altKey && e.key === '5') { showPage('arsip'); superApp.fetchUniversalData(); }
     });
     // Jangan menganggap status browser online sebagai bukti server berhasil menyimpan data.
     const originalChangePeriod = superApp.changePeriod;
@@ -3943,3 +3985,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+
+// --- 9. ONE-CLICK COPY & RESET FILTER HANDLERS ---
+function copyQuickText(text, label = 'Teks') {
+    const val = String(text || '').trim();
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => uxToast(`${label} "${val}" disalin.`, 'success', 2000)).catch(() => fallbackCopyText(val, label));
+    } else {
+        fallbackCopyText(val, label);
+    }
+}
+function fallbackCopyText(val, label) {
+    const ta = document.createElement('textarea');
+    ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); uxToast(`${label} "${val}" disalin.`, 'success', 2000); } catch (_) {}
+    document.body.removeChild(ta);
+}
+function resetMasterFilters() {
+    ['filterStart', 'filterResiDm', 'filterAtmDm', 'filterNominalDm'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    setMasterChip('ALL');
+    uxToast('Filter Database Master direset.', 'info', 1800);
+}
+function resetAnalisaFilters() {
+    ['filterResiAn', 'filterAtmAn', 'filterNominalAn'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const s = document.getElementById('sortDateAn'); if (s) s.value = 'desc';
+    triggerFilter();
+    uxToast('Filter Analisa AI direset.', 'info', 1800);
+}
+function resetOpnameFilters() {
+    ['filterAtmOp', 'filterTglOp'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const s = document.getElementById('sortWaktuOp'); if (s) s.value = 'desc';
+    changePage('opname', 1); renderOpnameTable();
+    uxToast('Filter Opname direset.', 'info', 1800);
+}
+function resetArsipFilters() {
+    ['arsipCari', 'arsipTgl', 'arsipStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    changePage('arsipPage', 1); superApp.renderArsip();
+    uxToast('Filter Arsip direset.', 'info', 1800);
+}

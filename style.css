@@ -804,7 +804,6 @@ html[data-bs-theme="dark"] .atm-panel-footnote{border-color:#263b54;color:#9eb1c
 
 
 /* ATM129 unified command dashboard: reduce duplicated widgets and improve touch UX */
-#atmCommandCenter,.ux-action-strip,.ux-work-center { display:none !important; }
 #allTimeCenter{margin-top:1rem!important;border:1px solid rgba(148,163,184,.18);background:radial-gradient(circle at 92% 5%,rgba(56,189,248,.18),transparent 28%),linear-gradient(135deg,#0b1730 0%,#13294a 58%,#1c4166 100%);}
 #allTimeCenter .alltime-head h5{font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.025em}
 #allTimeCenter .alltime-head p{max-width:680px;line-height:1.55}
@@ -1133,5 +1132,137 @@ html[data-bs-theme="dark"] .ux-toast {
     #commandPaletteModal,
     #txCompareOffcanvas {
         display: none !important;
+    }
+}
+
+
+/* ==========================================================
+   ATM 129 UX POLISH — MOBILE CARD TABLES & DESKTOP SPEED
+   ========================================================== */
+
+/* One-click inline copy button (Resi / Nominal) */
+.btn-copy-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    min-height: 24px !important;
+    padding: 0;
+    margin-left: 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.72rem;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.14s ease;
+}
+.btn-copy-inline:hover {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+}
+html[data-bs-theme="dark"] .btn-copy-inline {
+    background: #172a41;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+html[data-bs-theme="dark"] .btn-copy-inline:hover {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Compact mobile navbar (< 420px) */
+@media (max-width: 420px) {
+    .period-today-btn { display: none !important; }
+    .month-picker-container { width: 138px !important; }
+}
+
+/* Mobile Card-Table Transformation (< 768px) — zero horizontal scroll */
+@media (max-width: 767.98px) {
+    .table-responsive:has(.mobile-card-table) {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+    .mobile-card-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        display: block;
+    }
+    .mobile-card-table thead {
+        display: none;
+    }
+    .mobile-card-table tbody {
+        display: grid;
+        gap: 10px;
+    }
+    .mobile-card-table tbody tr {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px;
+        padding: 12px 14px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        white-space: normal !important;
+    }
+    .mobile-card-table tbody tr.row-selisih {
+        border-left: 4px solid var(--danger-color) !important;
+        background: #fff5f6 !important;
+    }
+    .mobile-card-table tbody tr.row-aman {
+        border-left: 4px solid var(--accent-color) !important;
+    }
+    .mobile-card-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px dashed #eef2f6 !important;
+        text-align: right;
+        font-size: 0.82rem !important;
+        white-space: normal !important;
+    }
+    .mobile-card-table tbody td:last-child {
+        border-bottom: 0 !important;
+        padding-top: 8px !important;
+        justify-content: flex-end;
+    }
+    .mobile-card-table tbody td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        text-align: left;
+        flex-shrink: 0;
+    }
+    .mobile-card-table tbody td.mobile-check-cell {
+        justify-content: space-between;
+        padding-top: 0 !important;
+    }
+    .mobile-card-table tbody td[colspan] {
+        display: block;
+        text-align: center;
+        border-bottom: 0 !important;
+    }
+    .mobile-card-table tbody td[colspan]::before {
+        display: none;
+    }
+    html[data-bs-theme="dark"] .mobile-card-table tbody tr {
+        background: #101f32 !important;
+        border-color: #263b54 !important;
+    }
+    html[data-bs-theme="dark"] .mobile-card-table tbody td {
+        border-bottom-color: #1e324a !important;
+    }
+    html[data-bs-theme="dark"] .mobile-card-table tbody td[data-label]::before {
+        color: #94a3b8;
     }
 }

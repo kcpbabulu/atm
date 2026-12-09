@@ -18,7 +18,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     
     <!-- Custom Stylesheet (Semua CSS ada di sini) -->
-    <link rel="stylesheet" href="style.css?v=interactive-20261209">
+    <link rel="stylesheet" href="style.css?v=ux-clean-20261209">
 </head>
 <body>
     <!-- HEADER PREMIUM BANKING -->
@@ -63,6 +63,11 @@
                 <span id="appLiveStatus" class="app-live-status d-none d-sm-inline-flex" role="status" aria-live="polite"><span class="status-dot"></span><span id="appLiveStatusText">Menyiapkan aplikasi</span></span>
                 <!-- Garis Pembatas (Hanya tampil di PC/Tablet) -->
                 <div class="vr bg-white opacity-25 mx-1 d-none d-sm-block" style="width: 2px;"></div>
+
+                <!-- Tombol Pencarian Cepat Khusus Mobile/Tablet -->
+                <button class="btn premium-btn btn-sm rounded-circle shadow-sm bouncy-hover d-flex d-lg-none align-items-center justify-content-center" onclick="openCommandPalette()" style="width: 34px; height: 34px;" title="Cari Cepat (Menu, Resi, ATM)" aria-label="Cari Cepat">
+                    <i class="bi bi-search"></i>
+                </button>
 
                 <!-- Tombol Pengaturan -->
                 <button class="btn premium-btn btn-sm rounded-circle shadow-sm bouncy-hover d-flex align-items-center justify-content-center" onclick="new bootstrap.Modal(document.getElementById('modal-system-settings')).show()" style="width: 34px; height: 34px;" title="Pengaturan Sistem">
@@ -136,36 +141,6 @@
                         </div>
                     </div>
 
-                    <!-- COMMAND CENTER: ringkasan operasional berbasis data aplikasi -->
-                    <section id="atmCommandCenter" class="atm-command-center mb-4" aria-label="ATM operations command center">
-                        <div class="atm-command-hero">
-                            <div class="atm-command-copy">
-                                <div class="atm-live-kicker"><span class="atm-live-pulse"></span> OPERATIONS & RECONCILIATION CENTER</div>
-                                <h2>Command Center</h2>
-                                <p>Pantau kesehatan rekonsiliasi, kasus tertunda, dan aktivitas data ATM dalam satu tampilan.</p>
-                                <div class="atm-command-meta"><span><i class="bi bi-calendar3"></i> <b id="ccPeriodLabel">Periode aktif</b></span><span><i class="bi bi-wifi"></i> <b id="ccConnectionLabel">Memeriksa koneksi</b></span></div>
-                            </div>
-                            <div class="atm-hero-orbit" aria-hidden="true"><div class="orbit-ring orbit-one"></div><div class="orbit-ring orbit-two"></div><div class="orbit-core"><i class="bi bi-cpu-fill"></i><small>ATM 129</small></div></div>
-                        </div>
-                        <div class="atm-kpi-grid" aria-label="Indikator utama">
-                            <button class="atm-kpi-card kpi-blue" type="button" onclick="showPage('pusatdata');document.getElementById('tab-data-master')?.click()"><span class="kpi-label">TRANSAKSI GL + EJ</span><strong id="ccTotalTrx">0</strong><small id="ccSourceBreakdown">GL 0 · EJ 0</small><i class="bi bi-database-fill kpi-watermark"></i></button>
-                            <button class="atm-kpi-card kpi-amber" type="button" onclick="showPage('analisa')"><span class="kpi-label">KASUS TERBUKA</span><strong id="ccOpenCases">0</strong><small>Menunggu penyelesaian</small><i class="bi bi-hourglass-split kpi-watermark"></i></button>
-                            <button class="atm-kpi-card kpi-green" type="button" onclick="showPage('analisa')"><span class="kpi-label">KASUS SELESAI</span><strong id="ccClosedCases">0</strong><small id="ccResolutionRate">Tingkat resolusi 0%</small><i class="bi bi-check2-circle kpi-watermark"></i></button>
-                            <button class="atm-kpi-card kpi-red" type="button" onclick="showPage('pusatdata')"><span class="kpi-label">EJ PERLU VERIFIKASI</span><strong id="ccVerifyCount">0</strong><small>Perlu pemeriksaan petugas</small><i class="bi bi-shield-exclamation kpi-watermark"></i></button>
-                        </div>
-                        <div class="atm-intel-grid">
-                            <article class="atm-intel-panel">
-                                <div class="atm-panel-heading"><div><span class="atm-panel-eyebrow">FLEET INTELLIGENCE</span><h6>ATM dengan kasus terbanyak</h6></div><button type="button" class="atm-panel-link" onclick="showPage('analisa')">Lihat kasus <i class="bi bi-arrow-up-right"></i></button></div>
-                                <div id="ccAtmRanking" class="atm-ranking-list"><div class="atm-empty-state">Data kasus akan tampil setelah periode dimuat.</div></div>
-                            </article>
-                            <article class="atm-intel-panel">
-                                <div class="atm-panel-heading"><div><span class="atm-panel-eyebrow">CASE MANAGEMENT</span><h6>Alur tindak lanjut</h6></div><span class="atm-panel-tag">LIVE DATA</span></div>
-                                <div class="atm-case-flow"><div><span class="flow-node node-amber"><i class="bi bi-search"></i></span><span><b id="ccFlowVerify">0</b><small>Perlu verifikasi EJ</small></span></div><i class="bi bi-arrow-right"></i><div><span class="flow-node node-red"><i class="bi bi-exclamation-diamond"></i></span><span><b id="ccFlowOpen">0</b><small>Selisih belum selesai</small></span></div><i class="bi bi-arrow-right"></i><div><span class="flow-node node-green"><i class="bi bi-check2"></i></span><span><b id="ccFlowClosed">0</b><small>Kasus selesai</small></span></div></div>
-                                <div class="atm-panel-footnote"><i class="bi bi-info-circle"></i> Angka mengikuti data yang berhasil dimuat untuk periode aktif. Status koneksi ATM fisik tidak diasumsikan dari data EJ.</div>
-                            </article>
-                        </div>
-                    </section>
-
                     <section id="allTimeCenter" class="alltime-center mb-4" aria-label="Ringkasan seluruh histori ATM">
                         <div class="alltime-head"><div><span class="alltime-eyebrow">HISTORI MENYELURUH</span><h5>Pusat Kendali Operasional</h5><p>Seluruh histori dalam satu tampilan. Pilih indikator untuk membuka pekerjaan terkait; rincian transaksi dimuat saat diperlukan.</p></div><button type="button" class="btn btn-sm btn-outline-light" onclick="atm129AllTime.refresh()"><i class="bi bi-arrow-clockwise me-1"></i>Perbarui</button></div>
                         <div class="alltime-kpis">
@@ -173,20 +148,6 @@
                         </div>
                         <div class="alltime-lower"><div><div class="alltime-subhead"><b>Tren bulanan</b><span id="atMeta">Menyiapkan ringkasan…</span></div><div id="atMonths" class="alltime-months"><span class="text-muted small">Memuat histori…</span></div></div><div><div class="alltime-subhead"><b>ATM dengan kasus terbanyak</b><span>Seluruh histori</span></div><div id="atAtmRanking" class="alltime-ranking"><span class="text-muted small">Memuat data…</span></div></div></div>
                         <div class="alltime-search"><div><b>Pencarian Transaksi Universal</b><small>Cari resi, ID ATM, tanggal, nominal, atau keterangan di seluruh periode.</small></div><div class="alltime-search-controls"><select id="atType" aria-label="Jenis data"><option value="GL">GL</option><option value="EJ">EJ</option><option value="SELISIH">Selisih</option></select><input id="atQuery" type="search" placeholder="Cari di seluruh periode…" autocomplete="off"><button type="button" class="btn btn-primary" onclick="atm129AllTime.search(1)"><i class="bi bi-search"></i><span class="d-none d-sm-inline ms-1">Cari</span></button></div><div id="atResults" class="alltime-results" aria-live="polite">Gunakan pencarian untuk memuat transaksi secara bertahap.</div><div class="alltime-pager"><span id="atPageInfo">Belum ada hasil</span><div><button type="button" class="btn btn-sm btn-outline-secondary" id="atPrev" disabled onclick="atm129AllTime.search(-1)">Sebelumnya</button><button type="button" class="btn btn-sm btn-outline-secondary" id="atNext" disabled onclick="atm129AllTime.search(1,true)">Berikutnya</button></div></div></div>
-                    </section>
-
-                    <section class="ux-action-strip mb-4" aria-label="Akses cepat">
-                        <div class="ux-action-heading"><div><span class="ux-eyebrow">AKSES CEPAT</span><h5 class="mb-0 fw-bold">Apa yang ingin Anda kerjakan?</h5></div><span class="ux-period-chip"><i class="bi bi-calendar3 me-1"></i><span id="uxPeriodEcho">Periode aktif</span></span></div>
-                        <div class="ux-action-grid">
-                            <button type="button" class="ux-action-card" onclick="showPage('analisa')"><span class="ux-action-icon icon-blue"><i class="bi bi-search"></i></span><span><strong>Analisa Selisih</strong><small>Telusuri transaksi dan tindak lanjut</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button>
-                            <button type="button" class="ux-action-card" onclick="showPage('opname')"><span class="ux-action-icon icon-green"><i class="bi bi-clipboard2-check"></i></span><span><strong>Opname ATM</strong><small>Periksa dan dokumentasikan opname</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button>
-                            <button type="button" class="ux-action-card" onclick="showPage('pusatdata')"><span class="ux-action-icon icon-violet"><i class="bi bi-database-check"></i></span><span><strong>Pusat Data</strong><small>Kelola data GL / EJ</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button>
-                            <button type="button" class="ux-action-card" onclick="showPage('arsip'); if(window.superApp) superApp.fetchUniversalData();"><span class="ux-action-icon icon-amber"><i class="bi bi-archive"></i></span><span><strong>Arsip Dokumen</strong><small>Temukan riwayat dan dokumen</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button>
-                        </div>
-                    </section>
-                    <section class="ux-work-center mb-4" aria-label="Pusat bantuan dan status aplikasi">
-                        <div class="ux-work-title"><span class="ux-action-icon icon-blue"><i class="bi bi-lightning-charge"></i></span><div><strong>Pusat kerja</strong><small>Tips penggunaan dan status aplikasi</small></div></div>
-                        <div class="ux-work-items"><div><i class="bi bi-shield-check text-success"></i><span><strong>Data operasional</strong><small>Pastikan periode dan identitas ATM benar sebelum menyimpan.</small></span></div><div><i class="bi bi-printer text-primary"></i><span><strong>Dokumen siap cetak</strong><small>Pratinjau terlebih dahulu; uji skala 100% untuk formulir 3 ply.</small></span></div><div><i class="bi bi-wifi text-info"></i><span><strong>Status koneksi</strong><small id="uxConnectionText">Memeriksa koneksi…</small></span></div></div>
                     </section>
 
                     <!-- Switch Tabs Dasbor -->
@@ -286,9 +247,9 @@
                                 <div class="position-relative z-1">
                                     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center mb-4 gap-3 bg-light p-3 rounded-4 border border-secondary-subtle shadow-inner">
                                         <div class="d-flex align-items-center gap-3 bg-white p-2 rounded-pill shadow-sm border">
-                                            <button class="btn btn-sm btn-light rounded-circle bouncy-hover d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="geserBulan(-1)" title="Bulan Sebelumnya"><i class="bi bi-chevron-left text-primary fw-bold"></i></button>
+                                            <button class="btn btn-sm btn-light rounded-circle bouncy-hover d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="superApp.shiftPeriod(-1)" title="Bulan Sebelumnya"><i class="bi bi-chevron-left text-primary fw-bold"></i></button>
                                             <h5 class="fw-black text-primary mb-0 text-uppercase text-center" id="calendarMonthLabel" style="letter-spacing: 1px; min-width: 140px;">Bulan...</h5>
-                                            <button class="btn btn-sm btn-light rounded-circle bouncy-hover d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="geserBulan(1)" title="Bulan Selanjutnya"><i class="bi bi-chevron-right text-primary fw-bold"></i></button>
+                                            <button class="btn btn-sm btn-light rounded-circle bouncy-hover d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="superApp.shiftPeriod(1)" title="Bulan Selanjutnya"><i class="bi bi-chevron-right text-primary fw-bold"></i></button>
                                         </div>
                                         <div class="d-flex flex-wrap justify-content-center gap-2">
                                             <span class="badge bg-white border border-primary-subtle text-primary shadow-sm px-3 py-2 rounded-pill fw-bold"><i class="bi bi-cloud-arrow-down-fill me-1"></i> GL Masuk</span>
@@ -434,28 +395,31 @@
                                 <button type="button" class="filter-chip" data-chip="EJ" onclick="setMasterChip('EJ')"><i class="bi bi-receipt text-success"></i> Hanya EJ <span class="chip-count" id="chipCountEJ">0</span></button>
                                 <button type="button" class="filter-chip" data-chip="VERIFY" onclick="setMasterChip('VERIFY')"><i class="bi bi-shield-exclamation text-warning"></i> Perlu Verifikasi <span class="chip-count" id="chipCountVerify">0</span></button>
                                 <button type="button" class="filter-chip" data-chip="SELISIH" onclick="setMasterChip('SELISIH')"><i class="bi bi-exclamation-triangle text-danger"></i> Anomali <span class="chip-count" id="chipCountSelisih">0</span></button>
+                                <button type="button" class="filter-chip" data-chip="AMAN" onclick="setMasterChip('AMAN')"><i class="bi bi-shield-check text-success"></i> Aman (Klop) <span class="chip-count" id="chipCountAman">0</span></button>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold ms-auto d-none" id="btnResetMasterFilter" onclick="resetMasterFilters()"><i class="bi bi-x-circle me-1"></i> Reset Filter</button>
+                            </div>
+                            <div class="d-md-none mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold w-100 d-flex justify-content-between align-items-center px-3" data-bs-toggle="collapse" data-bs-target="#collapseFilterMaster">
+                                    <span><i class="bi bi-funnel-fill me-1"></i> Filter & Pencarian Lanjutan</span>
+                                    <span class="badge bg-primary rounded-pill d-none" id="badgeFilterMaster">0</span>
+                                </button>
                             </div>
 
-                            <!-- TOOLBAR FILTER -->
-                            <div class="card bg-white border border-light shadow-sm rounded-pill mb-4 p-2">
-                                <div class="row g-2 align-items-center px-2">
-                                    <div class="col-6 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-calendar-date"></i></span><input type="date" id="filterStart" class="form-control bg-light border-0 rounded-pill px-2 fw-bold text-secondary" onchange="changePage('master', 1); renderDataMaster()"></div></div>
-                                    <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-receipt"></i></span><input type="text" id="filterResiDm" list="dl-resi" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="Cari Resi..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
-                                    <div class="col-4 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-hdd-rack"></i></span><input type="text" id="filterAtmDm" list="dl-atm" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="ID Mesin..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
-                                    <div class="col-4 col-md-2"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-cash"></i></span><input type="number" id="filterNominalDm" list="dl-nominal" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="Rp..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
-                                    <div class="col-12 col-md-3">
-                                        <select id="filterStatus" class="form-select form-select-sm bg-dark text-white border-0 rounded-pill px-3 fw-bold shadow-sm" onchange="changePage('master', 1); renderDataMaster()">
-                                            <option value="SEMUA">Semua Status Transaksi</option>
-                                            <option value="SELISIH">Hanya Data Anomali</option>
-                                            <option value="AMAN">Hanya Data Cocok (Aman)</option>
-                                        </select>
+                            <!-- TOOLBAR FILTER (Lipat otomatis di HP) -->
+                            <div class="collapse d-md-block" id="collapseFilterMaster">
+                                <div class="card bg-white border border-light shadow-sm rounded-4 mb-4 p-2">
+                                    <div class="row g-2 align-items-center px-2">
+                                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-calendar-date"></i></span><input type="date" id="filterStart" class="form-control bg-light border-0 rounded-pill px-2 fw-bold text-secondary" onchange="changePage('master', 1); renderDataMaster()"></div></div>
+                                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-receipt"></i></span><input type="text" id="filterResiDm" list="dl-resi" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="Cari Resi..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
+                                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-hdd-rack"></i></span><input type="text" id="filterAtmDm" list="dl-atm" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="ID Mesin..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
+                                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-0 text-muted pe-1"><i class="bi bi-cash"></i></span><input type="number" id="filterNominalDm" list="dl-nominal" class="form-control bg-light border-0 rounded-pill px-3 fw-bold text-dark" placeholder="Nominal Rp..." oninput="changePage('master', 1); renderDataMaster()"></div></div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- TABEL DATA MASTER -->
                             <div class="table-responsive rounded-4 shadow-sm bg-white border">
-                                <table class="table align-middle mb-0 text-nowrap table-hover table-sm table-custom-compact">
+                                <table class="table align-middle mb-0 text-nowrap table-hover table-sm table-custom-compact mobile-card-table">
                                     <thead class="table-light sticky-top border-bottom">
                                         <tr><th width="8%" class="ps-3 sortable-th" data-sort="sumber" onclick="sortDataMaster('sumber')">SUMBER <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="14%" class="sortable-th is-sorted" data-sort="tanggal" onclick="sortDataMaster('tanggal')">TANGGAL TRANSAKSI <i class="bi bi-sort-down sort-icon"></i></th><th width="13%" class="sortable-th" data-sort="atm" onclick="sortDataMaster('atm')">ID MESIN <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="13%" class="sortable-th" data-sort="resi" onclick="sortDataMaster('resi')">NOMOR RESI <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="17%" class="sortable-th" data-sort="nominal" onclick="sortDataMaster('nominal')">NOMINAL TRANSAKSI <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="23%">KETERANGAN / STATUS</th><th width="12%">TINDAKAN</th></tr>
                                     </thead>
@@ -568,28 +532,41 @@
                         </div>
                     </div>
 
-                    <!-- TOOLBAR FILTER & PENCARIAN (Gaya Unified Search) -->
-                    <div class="card bg-white border-0 shadow-sm rounded-4 mb-4 p-2">
-                        <div class="row g-2 align-items-center px-2">
-                            <div class="col-12 col-md-9 d-flex gap-2">
-                                <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
-                                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-receipt"></i></span>
-                                    <input type="text" id="filterResiAn" list="dl-resi" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark tabular-nums" placeholder="Cari Resi..." oninput="triggerFilter()">
+                    <!-- TOOLBAR FILTER & PENCARIAN (Lipat otomatis di HP) -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold flex-fill d-md-none d-flex justify-content-between align-items-center px-3" data-bs-toggle="collapse" data-bs-target="#collapseFilterAnalisa">
+                            <span><i class="bi bi-funnel-fill me-1"></i> Filter & Urutkan</span>
+                            <span class="badge bg-primary rounded-pill d-none" id="badgeFilterAnalisa">0</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold ms-auto d-none" id="btnResetAnalisaFilter" onclick="resetAnalisaFilters()"><i class="bi bi-x-circle me-1"></i> Reset Filter</button>
+                    </div>
+                    <div class="collapse d-md-block" id="collapseFilterAnalisa">
+                        <div class="card bg-white border-0 shadow-sm rounded-4 mb-4 p-2">
+                            <div class="row g-2 align-items-center px-2">
+                                <div class="col-6 col-md-3">
+                                    <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
+                                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-receipt"></i></span>
+                                        <input type="text" id="filterResiAn" list="dl-resi" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark tabular-nums" placeholder="Cari Resi..." oninput="triggerFilter()">
+                                    </div>
                                 </div>
-                                <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
-                                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-hdd-rack"></i></span>
-                                    <input type="text" id="filterAtmAn" list="dl-atm" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark" placeholder="ID Mesin..." oninput="triggerFilter()">
+                                <div class="col-6 col-md-3">
+                                    <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
+                                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-hdd-rack"></i></span>
+                                        <input type="text" id="filterAtmAn" list="dl-atm" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark" placeholder="ID Mesin..." oninput="triggerFilter()">
+                                    </div>
                                 </div>
-                                <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
-                                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-cash"></i></span>
-                                    <input type="number" id="filterNominalAn" list="dl-nominal" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark tabular-nums" placeholder="Nominal..." oninput="triggerFilter()">
+                                <div class="col-6 col-md-3">
+                                    <div class="input-group input-group-sm rounded-pill bg-light border border-light p-1 px-2">
+                                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-cash"></i></span>
+                                        <input type="number" id="filterNominalAn" list="dl-nominal" class="form-control bg-transparent border-0 shadow-none fw-bold text-dark tabular-nums" placeholder="Nominal..." oninput="triggerFilter()">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-12 col-md-3">
-                                <select id="sortDateAn" class="form-select form-select-sm bg-dark text-white border-0 rounded-pill px-3 py-2 fw-bold shadow-sm" onchange="triggerFilter()">
-                                    <option value="desc">Urutkan: Transaksi Terbaru</option>
-                                    <option value="asc">Urutkan: Transaksi Terlama</option>
-                                </select>
+                                <div class="col-6 col-md-3">
+                                    <select id="sortDateAn" class="form-select form-select-sm bg-dark text-white border-0 rounded-pill px-3 py-2 fw-bold shadow-sm" onchange="triggerFilter()">
+                                        <option value="desc">Urutkan: Terbaru</option>
+                                        <option value="asc">Urutkan: Terlama</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -619,7 +596,7 @@
 
                         <div class="tab-pane fade show active position-relative z-1" id="kurang" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
-                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
+                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap mobile-card-table">
                                     <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllKurang" onchange="toggleSelectAllAnalisa('kurang', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodyKurang"></tbody>
                                 </table>
@@ -629,7 +606,7 @@
                         
                         <div class="tab-pane fade position-relative z-1" id="lebih" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
-                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
+                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap mobile-card-table">
                                     <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllLebih" onchange="toggleSelectAllAnalisa('lebih', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodyLebih"></tbody>
                                 </table>
@@ -639,7 +616,7 @@
                         
                         <div class="tab-pane fade position-relative z-1" id="selesai" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
-                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
+                                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap mobile-card-table">
                                     <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllSelesai" onchange="toggleSelectAllAnalisa('selesai', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>ALASAN PENYELESAIAN</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodySelesai"></tbody>
                                 </table>
@@ -864,7 +841,15 @@
                 </div>
             </div>
 
-            <!-- TOOLBAR FILTER & SORTING OPNAME (DIPERBAIKI) -->
+            <!-- TOOLBAR FILTER & SORTING OPNAME (Lipat otomatis di HP) -->
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold flex-fill d-md-none d-flex justify-content-between align-items-center px-3" data-bs-toggle="collapse" data-bs-target="#collapseFilterOpname">
+                    <span><i class="bi bi-funnel-fill me-1"></i> Filter & Urutkan Opname</span>
+                    <span class="badge bg-primary rounded-pill d-none" id="badgeFilterOpname">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold ms-auto d-none" id="btnResetOpnameFilter" onclick="resetOpnameFilters()"><i class="bi bi-x-circle me-1"></i> Reset Filter</button>
+            </div>
+            <div class="collapse d-md-block" id="collapseFilterOpname">
             <div class="card bg-white border-0 shadow-sm rounded-4 mb-4 p-2">
                 <div class="row g-2 align-items-center px-2">
                     <div class="col-12 col-md-8 d-flex gap-2">
@@ -886,9 +871,10 @@
                 </div>
             </div>
 
+            </div>
             <!-- TABEL RIWAYAT OPNAME -->
             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light mb-3 position-relative z-1">
-                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
+                <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap mobile-card-table">
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3"><i class="bi bi-clock"></i> WAKTU PELAKSANAAN</th>
@@ -919,6 +905,7 @@
                             <p class="text-muted small fw-medium mb-0 mt-1">Pusat rekam jejak (Audit Trail) seluruh kasus selisih dari awal tahun hingga detik ini.</p>
                         </div>
                         <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm rounded-pill fw-bold shadow-sm bouncy-hover px-3 d-flex align-items-center" onclick="superApp.bukaLaporanModal()"><i class="bi bi-journal-bookmark-fill me-1"></i> Buku Besar</button>
                             <button class="btn btn-success btn-sm rounded-pill fw-bold shadow-sm bouncy-hover px-3 d-flex align-items-center" onclick="exportArsipCSV()"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Export CSV</button>
                             <button class="btn btn-dark btn-sm rounded-pill fw-bold shadow-sm bouncy-hover px-3 d-flex align-items-center" onclick="bukaGeneratorPipeline()">
                                 <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Rekap Pipeline Bulanan
@@ -963,8 +950,16 @@
                         </div>
                     </div>
 
-                    <!-- TOOLBAR FILTER & PENCARIAN -->
-                    <div class="card bg-white border border-light shadow-sm rounded-pill mb-4 p-2">
+                    <!-- TOOLBAR FILTER & PENCARIAN (Lipat otomatis di HP) -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold flex-fill d-md-none d-flex justify-content-between align-items-center px-3" data-bs-toggle="collapse" data-bs-target="#collapseFilterArsip">
+                            <span><i class="bi bi-funnel-fill me-1"></i> Filter Arsip</span>
+                            <span class="badge bg-primary rounded-pill d-none" id="badgeFilterArsip">0</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold ms-auto d-none" id="btnResetArsipFilter" onclick="resetArsipFilters()"><i class="bi bi-x-circle me-1"></i> Reset Filter</button>
+                    </div>
+                    <div class="collapse d-md-block" id="collapseFilterArsip">
+                    <div class="card bg-white border border-light shadow-sm rounded-4 mb-4 p-2">
                         <div class="row g-2 align-items-center px-2">
                             <div class="col-12 col-md-4">
                                 <div class="input-group input-group-sm">
@@ -988,9 +983,10 @@
                         </div>
                     </div>
 
+                    </div>
                     <!-- TABEL ARSIP -->
                     <div class="table-responsive rounded-4 shadow-sm bg-white border">
-                        <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
+                        <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap mobile-card-table">
                             <thead class="table-secondary border-secondary">
                                 <tr>
                                     <th width="15%" class="ps-3">TGL TRANSAKSI</th>
@@ -1726,6 +1722,29 @@
     </div>
 
 
+
+    <!-- OFFCANVAS DETAIL INVESTIGASI SELISIH (NON-BLOCKING SIDE DRAWER) -->
+    <div class="offcanvas offcanvas-end compare-offcanvas border-0 shadow-lg" tabindex="-1" id="detailSelisihOffcanvas" aria-labelledby="detailSelisihOffcanvasLabel">
+        <div id="detailOffcanvasHeader" class="offcanvas-header text-white bg-primary">
+            <h6 class="offcanvas-title fw-bold mb-0" id="detailSelisihOffcanvasLabel"><i class="bi bi-search me-2"></i> Detail Investigasi Selisih</h6>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+        </div>
+        <div class="offcanvas-body bg-light">
+            <div class="text-center mb-3 bg-white p-3 rounded-4 shadow-sm border">
+                <span id="detailOffJenisBadge" class="badge rounded-pill px-3 py-2 shadow-sm mb-2"></span>
+                <h3 id="detailOffNominal" class="fw-black text-dark mb-0 tabular-nums">Rp 0</h3>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6"><div class="bg-white p-2 rounded-4 shadow-sm text-center border"><span class="small text-muted fw-bold d-block mb-1" style="font-size: 0.7rem;">TANGGAL</span><span id="detailOffTanggal" class="fw-bold small">-</span></div></div>
+                <div class="col-6"><div class="bg-white p-2 rounded-4 shadow-sm text-center border"><span class="small text-muted fw-bold d-block mb-1" style="font-size: 0.7rem;">ID MESIN</span><span id="detailOffAtm" class="fw-bold text-primary small">-</span></div></div>
+                <div class="col-12"><div class="bg-white p-2 rounded-4 shadow-sm text-center border"><span class="small text-muted fw-bold d-block mb-1" style="font-size: 0.7rem;">NO. RESI</span><div class="d-flex justify-content-center align-items-center gap-2"><span id="detailOffResi" class="fw-bold small">-</span><button type="button" class="btn-copy-inline" id="detailOffCopyResi" title="Salin Resi"><i class="bi bi-clipboard"></i></button></div></div></div>
+            </div>
+            <div class="alert alert-warning border-warning shadow-sm rounded-4 p-3 mb-3"><span class="fw-bold d-block small mb-1"><i class="bi bi-info-circle-fill me-1"></i> Kronologi:</span><span id="detailOffKeterangan" class="text-dark small"></span></div>
+            <div class="alert bg-white border shadow-sm rounded-4 p-3 mb-3"><span class="fw-bold d-block text-primary small mb-1"><i class="bi bi-lightbulb-fill me-1"></i> Saran Tindak Lanjut:</span><span id="detailOffSaran" class="text-secondary small"></span></div>
+            <div id="detailOffActions" class="d-grid gap-2"></div>
+        </div>
+    </div>
+
     <!-- OFFCANVAS PERBANDINGAN GL VS EJ (SIDE-BY-SIDE) -->
     <div class="offcanvas offcanvas-end compare-offcanvas border-0 shadow-lg" tabindex="-1" id="txCompareOffcanvas" aria-labelledby="txCompareTitle">
         <div class="offcanvas-header bg-dark text-white">
@@ -1760,7 +1779,6 @@
 
     <!-- SCRIPT -->
     <div id="uxToastRegion" class="ux-toast-region" aria-live="polite" aria-atomic="true"></div>
-    <div id="uxSearchResults" class="ux-search-results d-none" role="region" aria-label="Hasil pencarian halaman"></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -1833,6 +1851,6 @@
         </div>
     </div>
     
-    <script src="app.js?v=interactive-20261209"></script>
+    <script src="app.js?v=ux-clean-20261209"></script>
 </body>
 </html>
