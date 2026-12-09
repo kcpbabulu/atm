@@ -18,9 +18,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     
     <!-- Custom Stylesheet (Semua CSS ada di sini) -->
-    <link rel="stylesheet" href="style.css?v=ux-clean-20261209">
+    <link rel="stylesheet" href="style.css?v=dakopen-responsive-20261209">
 </head>
 <body>
+    <div id="dakopenTopProgress" aria-hidden="true"></div>
     <!-- HEADER PREMIUM BANKING -->
     <nav class="navbar navbar-expand navbar-premium shadow-sm fixed-top">
         <div class="container-fluid px-2 px-md-3">
@@ -168,8 +169,8 @@
                         <!-- TAB 1: OVERVIEW WIDGETS -->
                         <div class="tab-pane fade show active" id="dash-overview" role="tabpanel">
                             <div class="data-completeness-banner"></div>
-                            <!-- 4 Grid Cards Widget -->
-                            <div class="row g-3 mb-4">
+                            <!-- 4 Grid Cards Widget (Bento Grid) -->
+                            <div class="row g-3 mb-4 bento-grid-4">
                                 <div class="col-6 col-md-3">
                                     <div class="card border-0 bg-primary text-white shadow-sm rounded-4 h-100 p-3 bouncy-hover" style="cursor: pointer;" onclick="showPage('pusatdata'); document.getElementById('tab-data-master').click();">
                                         <div class="d-flex justify-content-between"><i class="bi bi-database-fill fs-2 opacity-50"></i><h3 class="fw-black mb-0" id="dashTotalTrx">0</h3></div>
@@ -200,8 +201,8 @@
                                 </div>
                             </div>
 
-                            <!-- Grafik & Saran AI -->
-                            <div class="row g-3">
+                            <!-- Grafik & Saran AI (Bento Grid) -->
+                            <div class="row g-3 bento-grid-2">
                                 <div class="col-md-7">
                                     <div class="card bg-white border-0 shadow-sm rounded-4 p-4 h-100 bouncy-hover">
                                         <h6 class="fw-bold text-dark mb-3"><i class="bi bi-graph-up-arrow text-primary"></i> Kesehatan Rekonsiliasi (Bulan Ini)</h6>
@@ -1851,6 +1852,6 @@
         </div>
     </div>
     
-    <script src="app.js?v=ux-clean-20261209"></script>
+    <script src="app.js?v=dakopen-responsive-20261209"></script>
 </body>
 </html>

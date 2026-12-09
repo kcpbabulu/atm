@@ -6,6 +6,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzvtDw3a8yxtAT-OD4U84qY
 // 0. API CALL WRAPPER (SISTEM AUTO-RETRY KEBAL ERROR)
 // ==========================================
 async function apiCall(action, dataPayload = null, customPeriod = null) {
+    if (typeof dakopenProgressStart === 'function') dakopenProgressStart();
     const period = customPeriod || getActivePeriod();
     const payload = { action, periode: period };
     if (dataPayload !== null) payload.data = dataPayload;
@@ -38,6 +39,7 @@ async function apiCall(action, dataPayload = null, customPeriod = null) {
             if (!response.ok) throw new Error(`Server merespons HTTP ${response.status}`);
             const result = await response.json();
             if (!result || result.success === false) throw new Error(result?.message || 'Permintaan tidak berhasil diproses.');
+            if (typeof dakopenProgressDone === 'function') dakopenProgressDone();
             return result;
         } catch (err) {
             lastError = err;
@@ -50,6 +52,7 @@ async function apiCall(action, dataPayload = null, customPeriod = null) {
         if (action === 'analyze') throw new Error('Analisa membutuhkan waktu lebih lama dari batas tunggu. Jangan klik Jalankan Analisa berulang kali. Periksa apakah proses sudah selesai, lalu coba lagi setelah beberapa saat.');
         throw new Error('Permintaan melewati batas waktu. Periksa koneksi dan coba kembali.');
     }
+    if (typeof dakopenProgressDone === 'function') dakopenProgressDone();
     throw new Error(lastError?.message || 'Koneksi ke server gagal.');
 }
 
@@ -1712,7 +1715,7 @@ function showDetailPopup(rowDataStr) {
 // ==========================================
 async function fetchDatabaseData(period = getActivePeriod()) {
     const tbody = document.getElementById('tableBodyDataMaster');
-    if(tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary mb-1"></div><br><small>Menyinkronkan Database...</small></td></tr>`;
+    if(tbody) tbody.innerHTML = renderSkeletonRows(7, 5);
     try {
         const result = await apiCall('getDatabase', null, period);
         if(result && result.success) { databaseData = result.data; renderUploadHistory(); renderDataMaster(); updateDataCompletenessBanner(); renderCalendar(); renderDashboard();}
@@ -1921,7 +1924,7 @@ function updateOpnameSmartInfo() {
 
 
 async function fetchOpnameHistory() {
-    document.getElementById('tableBodyOpname').innerHTML = `<tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary mb-1"></div></td></tr>`;
+    document.getElementById('tableBodyOpname').innerHTML = renderSkeletonRows(5, 4);
     try {
         const result = await apiCall('getOpname');
         if(result && result.success) { globalOpnameData = result.data; renderOpnameTable(); renderDashboard(); }
@@ -2346,7 +2349,7 @@ function renderCalendar() {
 let universalDataCache = { selisih: [], opname: [] };
 
 superApp.fetchUniversalData = async function() {
-    document.getElementById('arsipTbody').innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted"><div class="spinner-border text-primary mb-2"></div><br>Menarik riwayat seluruh dimensi waktu...</td></tr>`;
+    document.getElementById('arsipTbody').innerHTML = renderSkeletonRows(6, 5);
     try {
         const result = await apiCall('getUniversal');
         if(result && result.success) {
@@ -4025,4 +4028,40 @@ function resetArsipFilters() {
     ['arsipCari', 'arsipTgl', 'arsipStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     changePage('arsipPage', 1); superApp.renderArsip();
     uxToast('Filter Arsip direset.', 'info', 1800);
+}
+
+
+// --- 10. DAKOPEN TOP PROGRESS BAR & SHIMMER SKELETON ---
+let __dakopenActiveReqs = 0;
+let __dakopenBarTimer = null;
+
+function dakopenProgressStart() {
+    __dakopenActiveReqs++;
+    const bar = document.getElementById('dakopenTopProgress');
+    if (!bar) return;
+    clearTimeout(__dakopenBarTimer);
+    bar.classList.add('is-active');
+    if (parseFloat(bar.style.width || '0') < 25) bar.style.width = '35%';
+    __dakopenBarTimer = setTimeout(() => {
+        if (__dakopenActiveReqs > 0) bar.style.width = '78%';
+    }, 350);
+}
+
+function dakopenProgressDone() {
+    __dakopenActiveReqs = Math.max(0, __dakopenActiveReqs - 1);
+    if (__dakopenActiveReqs > 0) return;
+    const bar = document.getElementById('dakopenTopProgress');
+    if (!bar) return;
+    clearTimeout(__dakopenBarTimer);
+    bar.style.width = '100%';
+    __dakopenBarTimer = setTimeout(() => {
+        bar.classList.remove('is-active');
+        setTimeout(() => { if (__dakopenActiveReqs === 0) bar.style.width = '0%'; }, 260);
+    }, 220);
+}
+
+function renderSkeletonRows(cols = 6, rows = 4) {
+    return Array.from({ length: rows }, () =>
+        `<tr>${Array.from({ length: cols }, (_, i) => `<td><div class="skeleton-line" style="width:${i === 0 ? 55 : (65 + (i * 7) % 30)}%"></div></td>`).join('')}</tr>`
+    ).join('');
 }

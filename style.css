@@ -1266,3 +1266,156 @@ html[data-bs-theme="dark"] .btn-copy-inline:hover {
         color: #94a3b8;
     }
 }
+
+
+/* ==========================================================
+   ATM 129 — DAKOPEN-STYLE RESPONSIVE BENTO & GLASSMORPHISM
+   Optimized for Low-Res Laptops (1280x720 / 1366x768) & Small Phones (360px+)
+   Print A4 & Form 3 Ply remain 100% untouched.
+   ========================================================== */
+
+/* 1. Top Progressive Loading Bar (Flicker-Free) */
+#dakopenTopProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    z-index: 9999;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    transition: width 0.25s ease, opacity 0.25s ease;
+    opacity: 0;
+    pointer-events: none;
+}
+#dakopenTopProgress.is-active {
+    opacity: 1;
+}
+
+/* 2. Glassmorphism Surfaces (Screen Only) */
+@media screen {
+    body {
+        background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+                    radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.07), transparent 40%),
+                    #f1f5f9 !important;
+        overflow-x: clip;
+    }
+    html[data-bs-theme="dark"] body {
+        background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.09), transparent 35%),
+                    radial-gradient(circle at 100% 100%, rgba(99, 102, 241, 0.09), transparent 40%),
+                    #07111f !important;
+    }
+    .page-section .card:not(.bg-primary):not(.bg-danger):not(.bg-success):not(.bg-warning):not(.bg-dark) {
+        background: rgba(255, 255, 255, 0.82) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.72) !important;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.055) !important;
+    }
+    html[data-bs-theme="dark"] .page-section .card:not(.bg-primary):not(.bg-danger):not(.bg-success):not(.bg-warning):not(.bg-dark) {
+        background: rgba(16, 31, 50, 0.78) !important;
+        border: 1px solid rgba(148, 163, 184, 0.16) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+    }
+    .sidebar {
+        background: rgba(255, 255, 255, 0.86) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+    html[data-bs-theme="dark"] .sidebar {
+        background: rgba(13, 27, 45, 0.88) !important;
+    }
+}
+
+/* 3. Bento Grid Layout Enhancements */
+.bento-grid-4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.65rem, 1.2vw, 1rem);
+}
+.bento-grid-4 > [class*="col-"] {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.bento-grid-2 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(0.75rem, 1.4vw, 1.15rem);
+}
+.bento-grid-2 > [class*="col-"] {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* 4. Progressive Skeleton Shimmer (Flicker-Free Loading) */
+.skeleton-line {
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: dakopenShimmer 1.35s infinite linear;
+}
+html[data-bs-theme="dark"] .skeleton-line {
+    background: linear-gradient(90deg, #172a41 25%, #233c59 50%, #172a41 75%);
+    background-size: 200% 100%;
+}
+@keyframes dakopenShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* 5. Low-Resolution Laptop Optimization (1280x720 - 1366x768) */
+@media (min-width: 992px) and (max-width: 1380px) {
+    .navbar-premium { min-height: 54px; padding-block: 4px; }
+    body { padding-top: 54px; font-size: 0.875rem; }
+    .main-wrapper { margin-top: 54px !important; padding-top: 10px !important; }
+    .sidebar { top: 54px; height: calc(100dvh - 54px) !important; width: 206px !important; }
+    .sidebar .nav { padding: 12px 10px !important; gap: 4px !important; }
+    .sidebar .nav-link { min-height: 38px; padding: 8px 11px !important; font-size: 0.8rem; }
+    .main-content { margin-left: 206px !important; width: calc(100% - 206px) !important; padding-inline: 18px !important; }
+    .month-picker-container { min-height: 40px; padding: 4px 10px; width: 210px; }
+    .month-picker-icon { width: 30px; height: 30px; flex-basis: 30px; font-size: 0.9rem; }
+    .global-search-wrap { min-width: 210px; max-width: 280px; padding: 0.32rem 0.6rem; }
+    #allTimeCenter { padding: 16px 18px; border-radius: 18px; }
+    #allTimeCenter .alltime-kpis article { padding: 10px; min-height: 70px; }
+    #allTimeCenter .alltime-kpis strong { font-size: 1.35rem; }
+    .page-section h4 { font-size: 1.2rem; }
+    .card.p-4 { padding: 1.1rem !important; }
+    .table-custom-compact th, .table-custom-compact td { padding: 0.56rem 0.72rem !important; font-size: 0.8rem; }
+}
+
+/* 6. Tablet & Medium Screens (768px - 991px) */
+@media (max-width: 991.98px) {
+    .bento-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* 7. Small Mobile Optimization (< 576px & <= 380px) */
+@media (max-width: 575.98px) {
+    .navbar-premium { min-height: 54px; padding-block: 4px; }
+    body { padding-top: 54px; }
+    .main-wrapper { margin-top: 54px !important; }
+    .main-content { padding-inline: 10px !important; padding-bottom: 94px !important; }
+    .bento-grid-4 { gap: 8px; }
+    .bento-grid-4 .card { padding: 0.85rem !important; border-radius: 14px !important; }
+    .bento-grid-4 h3 { font-size: 1.25rem !important; }
+    #allTimeCenter { padding: 13px !important; border-radius: 16px !important; }
+    .quick-filter-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .quick-filter-chips::-webkit-scrollbar { display: none; }
+    .filter-chip { flex: 0 0 auto; }
+}
+@media (max-width: 380px) {
+    .navbar-brand .rounded { display: none !important; }
+    .month-picker-container { width: 128px !important; min-height: 36px; padding: 3px 6px; }
+    .month-picker-icon { display: none !important; }
+    .period-step-btn { width: 22px; height: 32px; }
+    .premium-btn { width: 30px !important; height: 30px !important; flex-basis: 30px; }
+}
+
+@media print {
+    #dakopenTopProgress { display: none !important; }
+}
