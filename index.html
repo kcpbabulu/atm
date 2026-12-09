@@ -18,7 +18,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     
     <!-- Custom Stylesheet (Semua CSS ada di sini) -->
-    <link rel="stylesheet" href="style.css?v=alltime-20261107">
+    <link rel="stylesheet" href="style.css?v=interactive-20261209">
 </head>
 <body>
     <!-- HEADER PREMIUM BANKING -->
@@ -57,7 +57,7 @@
                 <!-- Pencarian cepat UI (tidak menggantikan hak akses server) -->
                 <div class="global-search-wrap d-none d-lg-flex" role="search">
                     <i class="bi bi-search" aria-hidden="true"></i>
-                    <input id="globalQuickSearch" type="search" autocomplete="off" placeholder="Cari menu / teks halaman… (Ctrl+K)" aria-label="Cari pada halaman aktif">
+                    <input id="globalQuickSearch" type="search" autocomplete="off" placeholder="Cari menu, resi, ATM… (Ctrl+K)" aria-label="Buka Command Palette" onfocus="openCommandPalette()">
                     <kbd>Ctrl K</kbd>
                 </div>
                 <span id="appLiveStatus" class="app-live-status d-none d-sm-inline-flex" role="status" aria-live="polite"><span class="status-dot"></span><span id="appLiveStatusText">Menyiapkan aplikasi</span></span>
@@ -86,29 +86,29 @@
                     <ul class="nav flex-column gap-2 p-3">
                         <li class="nav-item">
                             <!-- Ganti href="#" menjadi href="javascript:void(0)" -->
-                            <a class="nav-link active menu-btn py-2 d-flex justify-content-between align-items-center rounded-3 transition-all" href="javascript:void(0)" onclick="showPage('dashboard')">
+                            <a class="nav-link active menu-btn py-2 d-flex justify-content-between align-items-center rounded-3 transition-all" data-nav-page="dashboard" href="javascript:void(0)" onclick="showPage('dashboard')">
                                 <span><i class="bi bi-grid-1x2-fill me-2 text-primary"></i> Dasbor Utama</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" href="javascript:void(0)" onclick="showPage('opname')">
+                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" data-nav-page="opname" href="javascript:void(0)" onclick="showPage('opname')">
                                 <span><i class="bi bi-safe me-2 text-danger"></i> Opname ATM</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" href="javascript:void(0)" onclick="showPage('pusatdata')">
+                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" data-nav-page="pusatdata" href="javascript:void(0)" onclick="showPage('pusatdata')">
                                 <span><i class="bi bi-server me-2 text-info"></i> Pusat Data</span>
                                 <span class="badge bg-warning text-dark rounded-pill shadow-sm d-none pulse-animation" id="navBadgeUpload"><i class="bi bi-exclamation-circle-fill"></i></span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" href="javascript:void(0)" onclick="showPage('analisa')">
+                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" data-nav-page="analisa" href="javascript:void(0)" onclick="showPage('analisa')">
                                 <span><i class="bi bi-search me-2 text-warning"></i> Analisa AI</span>
                                 <span class="badge bg-danger rounded-pill shadow-sm d-none" id="navBadgeAnalisa">0</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" href="javascript:void(0)" onclick="showPage('arsip'); superApp.fetchUniversalData();">
+                            <a class="nav-link menu-btn py-2 text-secondary d-flex justify-content-between align-items-center rounded-3 transition-all" data-nav-page="arsip" href="javascript:void(0)" onclick="showPage('arsip'); superApp.fetchUniversalData();">
                                 <span><i class="bi bi-archive-fill me-2 text-dark"></i> Arsip Universal</span>
                             </a>
                         </li>
@@ -427,6 +427,15 @@
                                 <span class="fw-medium"><strong>Sistem Auto-Limit Aktif.</strong> Menampilkan data maksimal 5.000 transaksi terbaru.</span>
                             </div>
 
+                            <!-- QUICK FILTER CHIPS -->
+                            <div class="quick-filter-chips" id="dmQuickChips" role="group" aria-label="Filter cepat database master">
+                                <button type="button" class="filter-chip active" data-chip="ALL" onclick="setMasterChip('ALL')"><i class="bi bi-layers"></i> Semua <span class="chip-count" id="chipCountAll">0</span></button>
+                                <button type="button" class="filter-chip" data-chip="GL" onclick="setMasterChip('GL')"><i class="bi bi-file-earmark-text text-primary"></i> Hanya GL <span class="chip-count" id="chipCountGL">0</span></button>
+                                <button type="button" class="filter-chip" data-chip="EJ" onclick="setMasterChip('EJ')"><i class="bi bi-receipt text-success"></i> Hanya EJ <span class="chip-count" id="chipCountEJ">0</span></button>
+                                <button type="button" class="filter-chip" data-chip="VERIFY" onclick="setMasterChip('VERIFY')"><i class="bi bi-shield-exclamation text-warning"></i> Perlu Verifikasi <span class="chip-count" id="chipCountVerify">0</span></button>
+                                <button type="button" class="filter-chip" data-chip="SELISIH" onclick="setMasterChip('SELISIH')"><i class="bi bi-exclamation-triangle text-danger"></i> Anomali <span class="chip-count" id="chipCountSelisih">0</span></button>
+                            </div>
+
                             <!-- TOOLBAR FILTER -->
                             <div class="card bg-white border border-light shadow-sm rounded-pill mb-4 p-2">
                                 <div class="row g-2 align-items-center px-2">
@@ -448,7 +457,7 @@
                             <div class="table-responsive rounded-4 shadow-sm bg-white border">
                                 <table class="table align-middle mb-0 text-nowrap table-hover table-sm table-custom-compact">
                                     <thead class="table-light sticky-top border-bottom">
-                                        <tr><th width="8%" class="ps-3">SUMBER</th><th width="14%">TANGGAL TRANSAKSI</th><th width="13%">ID MESIN</th><th width="13%">NOMOR RESI</th><th width="17%">NOMINAL TRANSAKSI</th><th width="23%">KETERANGAN / STATUS</th><th width="12%">TINDAKAN</th></tr>
+                                        <tr><th width="8%" class="ps-3 sortable-th" data-sort="sumber" onclick="sortDataMaster('sumber')">SUMBER <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="14%" class="sortable-th is-sorted" data-sort="tanggal" onclick="sortDataMaster('tanggal')">TANGGAL TRANSAKSI <i class="bi bi-sort-down sort-icon"></i></th><th width="13%" class="sortable-th" data-sort="atm" onclick="sortDataMaster('atm')">ID MESIN <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="13%" class="sortable-th" data-sort="resi" onclick="sortDataMaster('resi')">NOMOR RESI <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="17%" class="sortable-th" data-sort="nominal" onclick="sortDataMaster('nominal')">NOMINAL TRANSAKSI <i class="bi bi-arrow-down-up sort-icon"></i></th><th width="23%">KETERANGAN / STATUS</th><th width="12%">TINDAKAN</th></tr>
                                     </thead>
                                     <tbody id="tableBodyDataMaster"></tbody>
                                 </table>
@@ -611,7 +620,7 @@
                         <div class="tab-pane fade show active position-relative z-1" id="kurang" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
                                 <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
-                                    <thead class="table-light"><tr><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
+                                    <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllKurang" onchange="toggleSelectAllAnalisa('kurang', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodyKurang"></tbody>
                                 </table>
                             </div>
@@ -621,7 +630,7 @@
                         <div class="tab-pane fade position-relative z-1" id="lebih" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
                                 <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
-                                    <thead class="table-light"><tr><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
+                                    <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllLebih" onchange="toggleSelectAllAnalisa('lebih', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>KETERANGAN / REKOMENDASI AI</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodyLebih"></tbody>
                                 </table>
                             </div>
@@ -631,11 +640,21 @@
                         <div class="tab-pane fade position-relative z-1" id="selesai" role="tabpanel">
                             <div class="table-responsive rounded-4 shadow-sm bg-white border border-light">
                                 <table class="table table-hover table-sm table-custom-compact align-middle mb-0 text-nowrap">
-                                    <thead class="table-light"><tr><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>ALASAN PENYELESAIAN</th><th class="text-center">AKSI</th></tr></thead>
+                                    <thead class="table-light"><tr><th width="36" class="text-center"><input type="checkbox" class="form-check-input" id="checkAllSelesai" onchange="toggleSelectAllAnalisa('selesai', this.checked)" title="Pilih semua di halaman ini"></th><th>TANGGAL</th><th>MESIN</th><th>NO RESI</th><th>NOMINAL SELISIH</th><th>ALASAN PENYELESAIAN</th><th class="text-center">AKSI</th></tr></thead>
                                     <tbody id="tableBodySelesai"></tbody>
                                 </table>
                             </div>
                             <div id="paginationAnalisaSelesai" class="mt-3"></div>
+                        </div>
+                        <div id="analisaBatchBar" class="batch-action-bar d-none" role="region" aria-label="Aksi massal kasus terpilih">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary rounded-pill px-3 py-2" id="analisaBatchCount">0 dipilih</span>
+                                <span class="small fw-semibold">Kasus selisih siap diekspor</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-success rounded-pill fw-bold px-3" onclick="exportSelectedAnalisaCSV()"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV Terpilih</button>
+                                <button type="button" class="btn btn-sm btn-outline-light rounded-pill fw-bold px-3" onclick="clearAnalisaSelection()">Batal Pilih</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -711,6 +730,20 @@
                         </div>
                     </div>
 
+                    <!-- Live Split-Preview B/A Opname (Desktop Toggle) -->
+                    <div id="opSplitPreviewPanel" class="opname-split-card shadow-sm mb-3 d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <span class="fw-black text-primary"><i class="bi bi-file-earmark-text me-1"></i> Draf Ringkas B/A Opname</span>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill">Live</span>
+                        </div>
+                        <div class="split-kv"><span>Mesin ATM</span><strong id="splitAtm">—</strong></div>
+                        <div class="split-kv"><span>Waktu</span><strong id="splitWaktu">—</strong></div>
+                        <div class="split-kv"><span>Saldo Sistem</span><strong id="splitSysSblm" class="tabular-nums">Rp 0</strong></div>
+                        <div class="split-kv"><span>Kas Ditambah</span><strong id="splitSysTmbh" class="tabular-nums">Rp 0</strong></div>
+                        <div class="split-kv"><span>Uang Fisik</span><strong id="splitFisik" class="tabular-nums">Rp 0</strong></div>
+                        <div class="split-kv"><span>Selisih</span><strong id="splitSelisih" class="tabular-nums">Rp 0 (Balance)</strong></div>
+                    </div>
+
                     <!-- Panel Smart Insight (Live Update) -->
                     <div id="opSmartInfoPanel" class="card bg-info-subtle border-0 rounded-4 shadow-sm d-none bouncy-hover transition-all overflow-hidden position-relative">
                         <div class="position-absolute top-0 end-0 opacity-10 pt-2 pe-2"><i class="bi bi-robot" style="font-size: 5rem;"></i></div>
@@ -733,7 +766,7 @@
                     <div class="card bg-white shadow-sm border-0 rounded-4 h-100 overflow-hidden d-flex flex-column">
                         <div class="card-header bg-dark text-white py-3 border-0 d-flex justify-content-between align-items-center px-4">
                             <h6 class="fw-bold mb-0"><i class="bi bi-calculator-fill text-warning me-2"></i> Kalkulator Rekonsiliasi Kas</h6>
-                            <span class="badge bg-white text-dark rounded-pill fw-bold">Tahap 1 dari 2</span>
+                            <button type="button" class="btn btn-sm btn-outline-light rounded-pill fw-bold d-none d-lg-inline-flex align-items-center gap-1" id="btnToggleSplitPreview" onclick="toggleOpnameSplitPreview()"><i class="bi bi-layout-split"></i> Live Preview B/A</button>
                         </div>
                         <div class="card-body p-4 bg-light flex-fill">
                             <div class="row g-3 h-100">
@@ -743,10 +776,10 @@
                                         <span class="badge bg-primary position-absolute top-0 start-50 translate-middle rounded-pill px-3 py-2 shadow-sm border border-2 border-white"><i class="bi bi-pc-display"></i> CATATAN SISTEM</span>
                                         <div class="mt-4 flex-fill">
                                             <label class="small fw-bold text-muted mb-2 d-block text-center" style="font-size:0.65rem">1. SALDO SEBELUM PENGISIAN (Rp)</label>
-                                            <input type="number" id="opSysSebelum" class="form-control form-control-lg rounded-pill mb-4 fw-bold border-primary-subtle text-primary text-center shadow-inner" placeholder="0" oninput="calcOpname()">
+                                            <input type="text" inputmode="numeric" data-rupiah-input="true" id="opSysSebelum" class="form-control form-control-lg rounded-pill mb-4 fw-bold border-primary-subtle text-primary text-center shadow-inner tabular-nums" placeholder="0" oninput="handleRupiahInput(this); calcOpname()">
                                             
                                             <label class="small fw-bold text-muted mb-2 d-block text-center" style="font-size:0.65rem">2. KAS YANG DITAMBAHKAN (Rp)</label>
-                                            <input type="number" id="opSysTambah" class="form-control form-control-lg rounded-pill mb-3 fw-bold border-primary-subtle text-primary text-center shadow-inner" placeholder="0" oninput="calcOpname()">
+                                            <input type="text" inputmode="numeric" data-rupiah-input="true" id="opSysTambah" class="form-control form-control-lg rounded-pill mb-3 fw-bold border-primary-subtle text-primary text-center shadow-inner tabular-nums" placeholder="0" oninput="handleRupiahInput(this); calcOpname()">
                                         </div>
                                         <div class="bg-primary-subtle p-3 rounded-4 text-center mt-3 border border-primary-subtle">
                                             <span class="small fw-bold text-primary d-block mb-1" style="font-size:0.65rem">TOTAL TARGET SISTEM</span>
@@ -761,7 +794,22 @@
                                         <span class="badge bg-warning text-dark position-absolute top-0 start-50 translate-middle rounded-pill px-3 py-2 shadow-sm border border-2 border-white"><i class="bi bi-cash-stack"></i> FISIK LACI</span>
                                         <div class="mt-4 flex-fill d-flex flex-column justify-content-center">
                                             <label class="small fw-bold text-muted mb-2 text-center" style="font-size:0.65rem">3. HASIL PERHITUNGAN UANG FISIK (Rp)</label>
-                                            <input type="number" id="opFisik" class="form-control form-control-lg rounded-pill mb-3 fw-black border-warning text-center fs-3 shadow-inner text-dark tabular-nums" placeholder="0" oninput="calcOpname()" style="height: 70px;">
+                                            <input type="text" inputmode="numeric" data-rupiah-input="true" id="opFisik" class="form-control form-control-lg rounded-pill mb-2 fw-black border-warning text-center fs-3 shadow-inner text-dark tabular-nums" placeholder="0" oninput="handleRupiahInput(this); calcOpname()" style="height: 66px;">
+                                            <div class="text-center mb-2">
+                                                <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold" data-bs-toggle="collapse" data-bs-target="#opDenomCollapse" aria-expanded="false"><i class="bi bi-cash-coin me-1"></i> Hitung per Pecahan Kaset</button>
+                                            </div>
+                                            <div class="collapse mb-2" id="opDenomCollapse">
+                                                <div class="denom-panel">
+                                                    <div class="denom-row"><span class="fw-bold">Kaset Rp 100.000</span><input type="number" min="0" id="denom100" class="form-control form-control-sm text-center fw-bold" placeholder="Lbr" oninput="calcDenomCounter()"><span class="text-end fw-bold text-primary tabular-nums" id="denomSub100">Rp 0</span></div>
+                                                    <div class="denom-row"><span class="fw-bold">Kaset Rp 50.000</span><input type="number" min="0" id="denom50" class="form-control form-control-sm text-center fw-bold" placeholder="Lbr" oninput="calcDenomCounter()"><span class="text-end fw-bold text-primary tabular-nums" id="denomSub50">Rp 0</span></div>
+                                                    <div class="denom-row"><span class="fw-bold text-danger">Reject Rp 100.000</span><input type="number" min="0" id="denomRej100" class="form-control form-control-sm text-center fw-bold" placeholder="Lbr" oninput="calcDenomCounter()"><span class="text-end fw-bold text-danger tabular-nums" id="denomSubRej100">Rp 0</span></div>
+                                                    <div class="denom-row"><span class="fw-bold text-danger">Reject Rp 50.000</span><input type="number" min="0" id="denomRej50" class="form-control form-control-sm text-center fw-bold" placeholder="Lbr" oninput="calcDenomCounter()"><span class="text-end fw-bold text-danger tabular-nums" id="denomSubRej50">Rp 0</span></div>
+                                                    <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                                                        <span class="small fw-bold">Total: <strong id="denomGrandTotal" class="text-success tabular-nums">Rp 0</strong></span>
+                                                        <button type="button" class="btn btn-sm btn-success rounded-pill fw-bold px-3" onclick="applyDenomToFisik()"><i class="bi bi-check2"></i> Terapkan</button>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div id="opSelisihBox" class="p-3 rounded-4 text-center mt-3 transition-all bg-secondary-subtle border border-secondary-subtle">
                                             <span class="small fw-bold text-dark d-block mb-1" style="font-size:0.65rem">STATUS SELISIH KAS</span>
@@ -871,6 +919,7 @@
                             <p class="text-muted small fw-medium mb-0 mt-1">Pusat rekam jejak (Audit Trail) seluruh kasus selisih dari awal tahun hingga detik ini.</p>
                         </div>
                         <div class="d-flex gap-2">
+                            <button class="btn btn-success btn-sm rounded-pill fw-bold shadow-sm bouncy-hover px-3 d-flex align-items-center" onclick="exportArsipCSV()"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Export CSV</button>
                             <button class="btn btn-dark btn-sm rounded-pill fw-bold shadow-sm bouncy-hover px-3 d-flex align-items-center" onclick="bukaGeneratorPipeline()">
                                 <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Rekap Pipeline Bulanan
                             </button>
@@ -990,23 +1039,23 @@
             <!-- FLOATING BOTTOM NAV (Mobile Only) - ANTI-HASH FIX -->
             <nav class="d-md-none fixed-bottom floating-bottom-nav bg-white shadow-lg border-top">
                 <div class="d-flex justify-content-around p-1 flex-nowrap overflow-auto hide-scrollbar">
-                    <a href="javascript:void(0)" class="nav-item position-relative text-center text-decoration-none active-bottom menu-btn flex-fill py-1 rounded-pill" onclick="showPage('dashboard')">
+                    <a href="javascript:void(0)" data-nav-page="dashboard" class="nav-item position-relative text-center text-decoration-none active-bottom menu-btn flex-fill py-1 rounded-pill" onclick="showPage('dashboard')">
                         <i class="bi bi-grid-1x2-fill fs-5 d-block text-primary bouncy-hover"></i><span style="font-size: 0.6rem;" class="fw-bold">Dasbor</span>
                     </a>
-                    <a href="javascript:void(0)" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('opname')">
+                    <a href="javascript:void(0)" data-nav-page="opname" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('opname')">
                         <i class="bi bi-safe fs-5 d-block bouncy-hover"></i><span style="font-size: 0.6rem;" class="fw-bold">Opname</span>
                     </a>
-                    <a href="javascript:void(0)" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('pusatdata')">
+                    <a href="javascript:void(0)" data-nav-page="pusatdata" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('pusatdata')">
                         <i class="bi bi-server fs-5 d-block bouncy-hover"></i>
                         <span class="position-absolute top-0 start-50 translate-middle badge rounded-circle bg-warning border border-2 border-white p-1 d-none pulse-animation" id="navBadgeUploadMobile" style="margin-left: 8px; margin-top: 5px;"><span class="visually-hidden">Alert</span></span>
                         <span style="font-size: 0.6rem;" class="fw-bold">Data</span>
                     </a>
-                    <a href="javascript:void(0)" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('analisa')">
+                    <a href="javascript:void(0)" data-nav-page="analisa" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('analisa')">
                         <i class="bi bi-search fs-5 d-block bouncy-hover"></i>
                         <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill bg-danger border border-2 border-white d-none" id="navBadgeAnalisaMobile" style="font-size: 0.5rem; margin-left: 10px; margin-top: 5px; padding: 2px 4px;">0</span>
                         <span style="font-size: 0.6rem;" class="fw-bold">Analisa</span>
                     </a>
-                    <a href="javascript:void(0)" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('arsip'); superApp.fetchUniversalData();">
+                    <a href="javascript:void(0)" data-nav-page="arsip" class="nav-item position-relative text-center text-decoration-none text-secondary menu-btn flex-fill py-1 rounded-pill" onclick="showPage('arsip'); superApp.fetchUniversalData();">
                         <i class="bi bi-archive-fill fs-5 d-block bouncy-hover"></i><span style="font-size: 0.6rem;" class="fw-bold">Arsip</span>
                     </a>
                 </div>
@@ -1669,7 +1718,41 @@
 
                 </div>
                 <div class="modal-footer rounded-0 py-2">
+                    <button class="btn btn-outline-success fw-bold shadow-sm bouncy-hover" onclick="exportLaporanCSV()"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Export CSV</button>
                     <button class="btn btn-success fw-bold shadow-sm bouncy-hover" onclick="superApp.printLaporan()"><i class="bi bi-printer-fill"></i> Cetak PDF (Landscape)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- OFFCANVAS PERBANDINGAN GL VS EJ (SIDE-BY-SIDE) -->
+    <div class="offcanvas offcanvas-end compare-offcanvas border-0 shadow-lg" tabindex="-1" id="txCompareOffcanvas" aria-labelledby="txCompareTitle">
+        <div class="offcanvas-header bg-dark text-white">
+            <div>
+                <h6 class="offcanvas-title fw-bold mb-0" id="txCompareTitle"><i class="bi bi-layout-split me-2 text-info"></i> Perbandingan GL vs EJ</h6>
+                <small class="text-white-50" id="txCompareSubtitle">Memuat rincian transaksi…</small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+        </div>
+        <div class="offcanvas-body" id="txCompareBody">
+            <!-- Diisi dinamis oleh openTxCompareDrawer() -->
+        </div>
+    </div>
+
+    <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
+    <div class="modal fade cmd-palette-modal" id="commandPaletteModal" tabindex="-1" aria-labelledby="cmdPaletteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="cmd-input-wrap">
+                    <i class="bi bi-search text-primary fs-5"></i>
+                    <input type="search" id="cmdPaletteInput" autocomplete="off" placeholder="Ketik nama menu, aksi cepat (opname, cetak, analisa), nomor resi, atau ID ATM…" aria-label="Command Palette">
+                    <kbd class="badge bg-secondary-subtle text-dark">ESC</kbd>
+                </div>
+                <div class="cmd-results-list" id="cmdPaletteResults" role="listbox"></div>
+                <div class="px-3 py-2 bg-light border-top d-flex justify-content-between align-items-center small text-muted">
+                    <span><kbd>↑</kbd> <kbd>↓</kbd> Navigasi · <kbd>Enter</kbd> Pilih</span>
+                    <span id="cmdPaletteHint">Tekan Ctrl+K kapan saja</span>
                 </div>
             </div>
         </div>
@@ -1750,6 +1833,6 @@
         </div>
     </div>
     
-    <script src="app.js?v=alltime-20261107"></script>
+    <script src="app.js?v=interactive-20261209"></script>
 </body>
 </html>
